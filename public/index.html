@@ -23,7 +23,7 @@ body{
   color:var(--txt);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   max-width:560px;margin:0 auto;
-  padding:18px 16px calc(104px + env(safe-area-inset-bottom));
+  padding:18px 16px calc(122px + env(safe-area-inset-bottom));
   line-height:1.45;
 }
 h1{font-size:27px;line-height:1.15;letter-spacing:-.02em}
@@ -146,7 +146,8 @@ input::placeholder{color:var(--mut2)}
   color:var(--mut);font-size:16px;font-weight:800;cursor:pointer}
 .set.done{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 6px 16px rgba(34,197,94,.35)}
 .sets-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut2);margin-top:14px}
-.finish{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5}
+.finish{margin:20px 0 10px}
+.finish .btn{margin-top:0}
 .group-title{display:flex;align-items:center;gap:12px;margin:26px 0 4px}
 .group-title .gicon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
   font-size:23px;flex:0 0 auto;background:color-mix(in srgb,var(--gc,#a855f7) 20%,transparent);
@@ -230,9 +231,8 @@ const GICON={peito:"🏋️",costas:"🧗",ombros:"🎯",biceps:"💪",triceps:"
   gluteos:"🍑",panturrilha:"🦶",abdomen:"🔥",antebraco:"✊",trapezio:"🦒",cardio:"🏃"};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(p,m="GET",b){const r=await fetch(p,{method:m,headers:{"content-type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erro. Tente de novo.");return j}
-function prescription(ex){const lv=ME?.profile.level||"iniciante",goal=ME?.profile.goal||"hipertrofia";
- const base=lv==="avancado"?4:lv==="intermediario"?4:3;
- const sets=ex.compound?base:Math.max(2,base-1);
+function prescription(ex){const goal=ME?.profile.goal||"hipertrofia";
+ const sets=4;
  const reps=goal==="forca"?"4–6":goal==="emagrecimento"?"12–15":goal==="resistencia"?"15–20":"8–12";
  const rest=goal==="forca"?120:goal==="emagrecimento"?45:75;
  return{sets,reps,rest}}
