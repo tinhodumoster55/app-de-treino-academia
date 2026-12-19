@@ -3,59 +3,222 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b16">
 <title>App de Treino Academia</title>
 <script src="/imagens.js"></script>
 <style>
-:root{--bg:#0b0b14;--card:#16162a;--card2:#1e1e38;--txt:#f2f2fa;--mut:#a5a5c4;--acc:#a855f7;--acc2:#7c3aed;--ok:#22c55e;--line:#2a2a4a}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;margin:0 auto;padding:16px 16px 96px}
-h1{font-size:26px}h2{font-size:20px;margin:18px 0 10px}h3{font-size:16px}
+:root{
+  --bg:#0b0b16;--card:#15152a;--card2:#1d1d38;--card3:#232344;
+  --txt:#f4f4fb;--mut:#a7a7c6;--mut2:#7e7ea3;
+  --acc:#a855f7;--acc2:#7c3aed;--ok:#22c55e;--line:#2a2a4d;
+  --r:18px;--shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(600px 320px at 85% -60px,rgba(168,85,247,.28),transparent 60%),
+    radial-gradient(500px 300px at -10% 240px,rgba(56,189,248,.14),transparent 60%),
+    var(--bg);
+  color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  max-width:560px;margin:0 auto;
+  padding:18px 16px calc(104px + env(safe-area-inset-bottom));
+  line-height:1.45;
+}
+h1{font-size:27px;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.2;margin:26px 0 12px;letter-spacing:-.01em}
+h3{font-size:16px;line-height:1.3}
+p{overflow-wrap:break-word}
 .mut{color:var(--mut);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
-.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-.btn:disabled{opacity:.5}
-input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:16px;margin-top:8px}
-label{font-size:13px;color:var(--mut);display:block;margin-top:14px}
-.err{background:#3b1220;border:1px solid #7f1d3a;color:#fda4af;padding:12px;border-radius:12px;margin-top:12px;font-size:14px}
-.okmsg{background:#0f2b1a;border:1px solid #166534;color:#86efac;padding:12px;border-radius:12px;margin-top:12px;font-size:14px}
-.hero{width:100%;border-radius:18px;display:block}
-.logo{width:92px;height:92px;object-fit:cover;border-radius:22px;display:block;margin:18px auto 8px}
+.small{color:var(--mut2);font-size:12.5px}
 .center{text-align:center}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:#101022;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:10}
-.tabs div{max-width:560px;width:100%;display:flex}
-.tabs button{flex:1;background:none;border:0;color:var(--mut);padding:12px 4px 16px;font-size:12px;cursor:pointer}
-.tabs button.on{color:var(--acc);font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer}
-.dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px}
-.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.ex .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.fav{background:none;border:0;font-size:22px;cursor:pointer;color:#55557a}
-.fav.on{color:#facc15}
-.sets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.set{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-weight:700;cursor:pointer}
-.set.done{background:var(--ok);color:#fff;border-color:var(--ok)}
-.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mut);margin:2px 4px 2px 0}
-.timer{position:fixed;left:16px;right:16px;bottom:84px;max-width:528px;margin:0 auto;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:16px;padding:16px;text-align:center;z-index:11}
-.timer b{font-size:34px;display:block}
-.timer button{background:#fff;color:var(--acc2);border:0;border-radius:10px;padding:8px 18px;font-weight:700;cursor:pointer;margin-top:6px}
-.week{display:flex;gap:6px;margin-top:10px}
-.week span{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:var(--card2);font-size:12px;color:var(--mut)}
-.week span.today{outline:2px solid var(--acc);color:var(--txt);font-weight:700}
-.week span.done{background:#0f2b1a;color:#86efac}
+.hidden{display:none!important}
 a{color:#c084fc}
-.hidden{display:none}
+button{font-family:inherit}
+button:active{transform:scale(.985)}
+
+/* ---------- cartões e botões ---------- */
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;
+  padding:14px 16px;border:0;border-radius:14px;text-align:center;text-decoration:none;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
+  font-size:16px;font-weight:800;cursor:pointer;margin-top:14px;
+  box-shadow:0 8px 22px rgba(124,58,237,.35)}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line);box-shadow:none;font-weight:700}
+.btn:disabled{opacity:.45;box-shadow:none}
+.back{display:inline-flex;align-items:center;gap:6px;background:var(--card2);color:var(--txt);
+  border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--mut);margin:3px 4px 3px 0}
+.chip b{color:var(--txt)}
+.chips{margin-top:8px}
+.err{background:#3b1220;border:1px solid #7f1d3a;color:#fda4af;padding:12px 14px;border-radius:12px;margin-top:12px;font-size:14px}
+.okmsg{background:#0f2b1a;border:1px solid #166534;color:#86efac;padding:12px 14px;border-radius:12px;margin-top:12px;font-size:14px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 12px}
+.section-head h2{margin:0}
+.section-head .small{white-space:nowrap}
+
+/* ---------- formulários ---------- */
+label{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-top:16px}
+input,select{width:100%;min-height:52px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);
+  background:#101024;color:var(--txt);font-size:16px;margin-top:7px;outline:none}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(168,85,247,.25)}
+input::placeholder{color:var(--mut2)}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.searchbox{position:relative;margin-top:14px}
+.searchbox span{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:17px;pointer-events:none}
+.searchbox input{margin-top:0;padding-left:44px;border-radius:999px}
+
+/* ---------- login / cadastro ---------- */
+.auth{padding-top:6px}
+.logo{width:96px;height:96px;object-fit:cover;border-radius:26px;display:block;margin:10px auto 14px;
+  box-shadow:0 12px 34px rgba(168,85,247,.4);border:1px solid rgba(168,85,247,.45)}
+.hero{width:100%;aspect-ratio:16/8.2;object-fit:cover;border-radius:var(--r);display:block;margin-top:18px;
+  border:1px solid var(--line);box-shadow:var(--shadow)}
+.auth .card{margin-top:16px}
+.auth h1{font-size:29px}
+.feats{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+
+/* ---------- topo da tela Hoje ---------- */
+.topbar{display:flex;align-items:center;gap:14px;margin:2px 0 4px}
+.topbar .logo{width:58px;height:58px;border-radius:17px;margin:0;flex:0 0 auto}
+.topbar h1{font-size:25px}
+.topbar .mut{margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.stat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:16px;padding:13px 8px;text-align:center;min-width:0}
+.stat b{display:block;font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{display:block;color:var(--mut2);font-size:11.5px;margin-top:3px;line-height:1.25}
+
+/* ---------- semana ---------- */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.day{background:#101024;border:1px solid var(--line);border-radius:13px;padding:9px 1px 8px;
+  text-align:center;min-width:0}
+.day .dn{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut2)}
+.day .dl{display:block;font-size:15px;font-weight:800;margin-top:4px;line-height:1.1;white-space:nowrap}
+.day.rest .dl{font-size:14px}
+.day.today{border-color:var(--acc);background:rgba(168,85,247,.16);box-shadow:0 0 0 1px var(--acc) inset}
+.day.today .dn{color:#d8b4fe}
+.day.done{border-color:rgba(34,197,94,.55)}
+.day.done .dl{color:#86efac}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;color:var(--mut2);font-size:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- treino de hoje ---------- */
+.today-card{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin:14px 0;
+  background:linear-gradient(140deg,#9333ea,#6d28d9 55%,#4c1d95);
+  border:1px solid rgba(216,180,254,.4);box-shadow:0 16px 38px rgba(109,40,217,.45)}
+.today-card::after{content:"🏋️";position:absolute;right:-6px;top:-14px;font-size:104px;opacity:.16;transform:rotate(10deg);pointer-events:none}
+.today-card .kicker{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#e9d5ff}
+.today-card h2{font-size:27px;margin:6px 0 4px;color:#fff;max-width:88%}
+.today-card .mut{color:#e9d5ff}
+.today-card .chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
+.today-card .btn{background:#fff;color:#6d28d9;box-shadow:0 10px 24px rgba(0,0,0,.28);position:relative;z-index:1}
+.rest-card{text-align:center;padding:24px 18px}
+.rest-card .big{font-size:44px;display:block;margin-bottom:8px}
+
+/* ---------- grupos musculares ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.gcard{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;min-height:118px;
+  display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow);text-align:left;color:var(--txt);width:100%}
+.gcard::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--gc,#a855f7)}
+.gcard .gicon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin-bottom:9px;background:color-mix(in srgb,var(--gc,#a855f7) 20%,transparent);
+  border:1px solid color-mix(in srgb,var(--gc,#a855f7) 45%,transparent)}
+.gcard b{font-size:16.5px;line-height:1.25}
+.gcard .mut{font-size:13px}
+.gcard .go{margin-top:auto;padding-top:8px;color:var(--mut2);font-size:12.5px;font-weight:700}
+
+/* ---------- exercícios ---------- */
+.ex{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.ex .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ex .row b{font-size:16.5px;line-height:1.3}
+.fav{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#101024;border:1px solid var(--line);
+  font-size:21px;line-height:1;cursor:pointer;color:#55557a}
+.fav.on{color:#facc15;border-color:rgba(250,204,21,.5)}
+.ex .tip{color:var(--mut);font-size:14px;margin-top:10px}
+.sets{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.set{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#101024;
+  color:var(--mut);font-size:16px;font-weight:800;cursor:pointer}
+.set.done{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 6px 16px rgba(34,197,94,.35)}
+.sets-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut2);margin-top:14px}
+.finish{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5}
+.group-title{display:flex;align-items:center;gap:12px;margin:26px 0 4px}
+.group-title .gicon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:23px;flex:0 0 auto;background:color-mix(in srgb,var(--gc,#a855f7) 20%,transparent);
+  border:1px solid color-mix(in srgb,var(--gc,#a855f7) 45%,transparent)}
+.group-title h2{margin:0}
+.page-head{margin:4px 0 6px}
+.page-head h1{margin-bottom:5px}
+
+/* ---------- dias / divisões ---------- */
+.daycard{display:flex;gap:14px;align-items:flex-start}
+.badge{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:19px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));
+  box-shadow:0 8px 20px rgba(124,58,237,.35)}
+.badge.alt{background:var(--card3);color:var(--mut);box-shadow:none;border:1px solid var(--line)}
+.daycard .body{flex:1;min-width:0}
+.daycard .btn{margin-top:12px;min-height:48px}
+
+/* ---------- histórico ---------- */
+.hist{display:flex;gap:14px;align-items:flex-start}
+.hist .badge{font-size:22px}
+.hist .body{flex:1;min-width:0}
+.empty{text-align:center;padding:28px 18px}
+.empty .big{font-size:46px;display:block;margin-bottom:10px}
+
+/* ---------- perfil ---------- */
+.profile-head{display:flex;align-items:center;gap:15px}
+.avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));
+  box-shadow:0 10px 24px rgba(124,58,237,.4)}
+
+/* ---------- barra inferior ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:rgba(13,13,28,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .inner{max-width:560px;margin:0 auto;display:flex;padding:8px 8px 10px;gap:4px}
+.tabs button{flex:1;min-width:0;background:none;border:0;color:var(--mut2);cursor:pointer;
+  padding:7px 2px 6px;border-radius:14px;font-size:11.5px;font-weight:600;line-height:1.25}
+.tabs button .ic{display:block;font-size:21px;line-height:1.25;filter:grayscale(.55);opacity:.75}
+.tabs button.on{color:#e9d5ff;background:rgba(168,85,247,.18)}
+.tabs button.on .ic{filter:none;opacity:1}
+
+/* ---------- timer de descanso ---------- */
+.timer{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));
+  max-width:528px;margin:0 auto;z-index:21;text-align:center;color:#fff;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));border:1px solid rgba(216,180,254,.5);
+  border-radius:20px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.timer span{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#e9d5ff}
+.timer b{font-size:40px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.timer button{background:#fff;color:var(--acc2);border:0;border-radius:999px;padding:10px 26px;
+  font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
+
+@media (max-width:380px){
+  body{padding-left:13px;padding-right:13px}
+  h1{font-size:24px}
+  .grid{gap:9px}
+  .gcard{padding:14px;min-height:112px}
+  .week{gap:4px}
+  .day .dl{font-size:14px}
+  .form2{grid-template-columns:1fr}
+  .stats{gap:8px}
+  .stat b{font-size:17px}
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<nav class="tabs hidden" id="tabs"><div>
-<button data-t="hoje">🏠<br>Hoje</button>
-<button data-t="treinos">🏋️<br>Treinos</button>
-<button data-t="busca">🔎<br>Buscar</button>
-<button data-t="historico">📈<br>Histórico</button>
-<button data-t="perfil">👤<br>Perfil</button>
+<nav class="tabs hidden" id="tabs"><div class="inner">
+<button data-t="hoje"><span class="ic">🏠</span>Hoje</button>
+<button data-t="treinos"><span class="ic">🏋️</span>Treinos</button>
+<button data-t="busca"><span class="ic">🔎</span>Buscar</button>
+<button data-t="historico"><span class="ic">📈</span>Histórico</button>
+<button data-t="perfil"><span class="ic">👤</span>Perfil</button>
 </div></nav>
 <div id="timerBox"></div>
 
@@ -63,6 +226,8 @@ a{color:#c084fc}
 const $=s=>document.querySelector(s);
 let CAT=null,ME=null,WORKOUTS=[],TAB="hoje",VIEW=null,checks={},startedAt=null,timerInt=null;
 const SHEET="https://docs.google.com/spreadsheets/d/1cR7P3OfPK4lbdRE1pHepbpxoIDUe040DhzbZztSW45w/edit";
+const GICON={peito:"🏋️",costas:"🧗",ombros:"🎯",biceps:"💪",triceps:"🔱",pernas:"🦵",
+  gluteos:"🍑",panturrilha:"🦶",abdomen:"🔥",antebraco:"✊",trapezio:"🦒",cardio:"🏃"};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(p,m="GET",b){const r=await fetch(p,{method:m,headers:{"content-type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Erro. Tente de novo.");return j}
 function prescription(ex){const lv=ME?.profile.level||"iniciante",goal=ME?.profile.goal||"hipertrofia";
@@ -75,6 +240,17 @@ function group(id){return CAT.GROUPS.find(g=>g.id===id)}
 function split(){return CAT.SPLITS.find(s=>s.id===(ME?.profile.split||"abc"))||CAT.SPLITS[0]}
 function todayIdx(){const d=(new Date().getDay()+6)%7;return split().week[d]} // seg=0
 function allExercises(){const custom=(ME?.custom||[]).map(c=>({...c,custom:true}));return CAT.GROUPS.flatMap(g=>g.exercises.map(e=>({...e,groupId:g.id,groupName:g.name,color:g.color}))).concat(custom)}
+function groupCard(g,sub){
+ return `<button class="gcard" style="--gc:${g.color}" onclick="VIEW={type:'grupo',id:'${g.id}'};render()">
+  <span class="gicon">${GICON[g.id]||"🏋️"}</span>
+  <b>${esc(g.name)}</b>
+  <span class="mut">${esc(sub??(g.exercises.length+" exercícios"))}</span>
+  <span class="go">Abrir →</span></button>`;
+}
+function groupChips(ids){
+ return `<div class="chips">${ids.map(id=>{const g=group(id);
+  return `<span class="chip">${g?GICON[g.id]||"🏋️":""} ${esc(g?.name||id)}</span>`}).join("")}</div>`;
+}
 
 async function boot(){
  CAT=await (await fetch("/catalog.json")).json();
@@ -84,10 +260,12 @@ async function boot(){
 function showAuth(mode,msg=""){
  $("#tabs").classList.add("hidden");
  $("#app").innerHTML=`
+ <div class="auth">
  <img class="logo" src="${IMG.logo}" alt="Haltere roxo neon">
  <h1 class="center">App de Treino Academia</h1>
  <p class="mut center">Todos os grupos musculares, do seu jeito.</p>
- <img class="hero" src="${IMG.hero}" alt="Treino" style="margin-top:16px">
+ <div class="feats"><span class="chip">🏋️ <b>95</b> exercícios</span><span class="chip">📅 Divisões ABC e mais</span><span class="chip">⏱️ Timer de descanso</span></div>
+ <img class="hero" src="${IMG.hero}" alt="Treino">
  <div class="card">
  ${msg?`<div class="err">${esc(msg)}</div>`:""}
  ${mode==="cadastro"?`<label>Seu nome</label><input id="name" autocomplete="name" placeholder="Nome">`:""}
@@ -96,8 +274,8 @@ function showAuth(mode,msg=""){
  ${mode==="cadastro"?`<label>Perfil</label><select id="sex"><option value="masculino">Masculino</option><option value="feminino">Feminino</option></select>`:""}
  <button class="btn" id="go">${mode==="cadastro"?"Criar minha conta":"Entrar"}</button>
  <button class="btn sec" id="swap">${mode==="cadastro"?"Já tenho conta — entrar":"Não tenho conta — cadastrar"}</button>
- ${mode==="login"?`<p class="mut" style="margin-top:12px">Guarde sua senha: não há recuperação por e-mail.</p>`:""}
- </div>`;
+ ${mode==="login"?`<p class="small center" style="margin-top:14px">🔒 Guarde sua senha: não há recuperação por e-mail.</p>`:""}
+ </div></div>`;
  $("#swap").onclick=()=>showAuth(mode==="cadastro"?"login":"cadastro");
  $("#go").onclick=async()=>{
   $("#go").disabled=true;
@@ -124,43 +302,67 @@ function weekHtml(){
  return `<div class="week">${names.map((n,i)=>{
    const d=new Date();d.setDate(d.getDate()-(today-i));
    const ds=d.toLocaleDateString("pt-BR");
-   const label=sp.week[i]<0?"Descanso":sp.days[sp.week[i]].label;
-   return `<span class="${i===today?"today":""} ${doneDates.has(ds)?"done":""}">${n}<br>${esc(label)}</span>`}).join("")}</div>`;
+   const rest=sp.week[i]<0;
+   const label=rest?"😴":sp.days[sp.week[i]].label;
+   const done=doneDates.has(ds);
+   return `<div class="day ${rest?"rest":""} ${i===today?"today":""} ${done?"done":""}" title="${rest?"Descanso":"Treino "+esc(label)}">
+     <span class="dn">${n}</span><span class="dl">${done?"✓":esc(label)}</span></div>`}).join("")}</div>
+  <div class="legend"><span><i style="background:var(--acc)"></i>Hoje</span>
+  <span><i style="background:var(--ok)"></i>Treino feito</span><span>😴 Descanso</span></div>`;
 }
 function renderHoje(){
  const sp=split(),idx=todayIdx(),day=idx>=0?sp.days[idx]:null;
  const weekCount=WORKOUTS.filter(w=>{const[a,b,c]=w.data.split("/");return Date.now()-new Date(c,b-1,a)<7*864e5}).length;
+ const totalEx=CAT.GROUPS.reduce((a,g)=>a+g.exercises.length,0);
+ const todayEx=day?day.groupIds.reduce((a,id)=>a+(group(id)?.exercises.length||0),0):0;
  $("#app").innerHTML=`
- <img class="logo" src="${IMG.logo}" alt="" style="width:64px;height:64px;margin:4px auto">
- <h1 class="center">Olá, ${esc(ME.name.split(" ")[0])}! 💪</h1>
- <p class="mut center">${esc(sp.name)} · ${esc(ME.profile.level)} · ${weekCount} treino(s) nos últimos 7 dias</p>
- <div class="card"><h3>Sua semana</h3>${weekHtml()}</div>
- ${day?`<div class="card"><p class="mut">Treino de hoje · ${esc(day.label)}</p><h2 style="margin:4px 0">${esc(day.title)}</h2>
-   <p class="mut">${day.groupIds.map(id=>esc(group(id)?.name||id)).join(" · ")}</p>
-   <button class="btn" onclick="VIEW={type:'dia',idx:${idx}};render()">Começar treino</button></div>`
- :`<div class="card"><h2 style="margin:4px 0">Hoje é descanso 😴</h2><p class="mut">Recuperar também faz parte do treino.</p>
+ <div class="topbar">
+   <img class="logo" src="${IMG.logo}" alt="">
+   <div><h1>Olá, ${esc(ME.name.split(" ")[0])}! 💪</h1>
+   <p class="mut">Bora treinar hoje?</p></div>
+ </div>
+ <div class="stats">
+   <div class="stat"><b>${esc(sp.name)}</b><span>sua divisão</span></div>
+   <div class="stat"><b>${esc(ME.profile.level)}</b><span>seu nível</span></div>
+   <div class="stat"><b>${weekCount}</b><span>treino(s) em 7 dias</span></div>
+ </div>
+ <div class="card"><h3>📅 Sua semana</h3>${weekHtml()}</div>
+ ${day?`<div class="today-card">
+   <p class="kicker">Treino de hoje · ${esc(day.label)}</p>
+   <h2>${esc(day.title)}</h2>
+   ${groupChips(day.groupIds)}
+   <p class="mut" style="margin-top:8px">${todayEx} exercícios esperando por você.</p>
+   <button class="btn" onclick="VIEW={type:'dia',idx:${idx}};render()">▶ Começar treino</button></div>`
+ :`<div class="card rest-card"><span class="big">😴</span><h2 style="margin:0 0 6px">Hoje é descanso</h2>
+   <p class="mut">Recuperar também faz parte do treino.</p>
    <button class="btn sec" onclick="TAB='treinos';render()">Ver treinos mesmo assim</button></div>`}
- <h2>Grupos musculares</h2><div class="grid">
- ${CAT.GROUPS.map(g=>`<div class="gcard" onclick="VIEW={type:'grupo',id:'${g.id}'};render()"><span class="dot" style="background:${g.color}"></span><b>${esc(g.name)}</b><p class="mut">${g.exercises.length} exercícios</p></div>`).join("")}
- </div>`;
+ <div class="section-head"><h2>Grupos musculares</h2><span class="small">${totalEx} exercícios</span></div>
+ <div class="grid">${CAT.GROUPS.map(g=>groupCard(g)).join("")}</div>`;
 }
 function exHtml(ex,ctx){
  const p=prescription(ex),fav=(ME.favorites||[]).includes(ex.id);
  const key=ctx+":"+ex.id,done=checks[key]||0;
  return `<div class="ex"><div class="row"><div><b>${esc(ex.name)}</b>
- <p class="mut">${esc(ex.equipment||"")} · ${p.sets} séries × ${p.reps} reps · descanso ${p.rest}s</p></div>
+ ${ex.groupName?`<p class="small" style="margin-top:2px">${esc(ex.groupName)}</p>`:""}</div>
  <button class="fav ${fav?"on":""}" onclick="toggleFav('${ex.id}')" aria-label="Favoritar">★</button></div>
- <p class="mut" style="margin-top:8px">${esc(ex.tip||"")}</p>
- <div class="sets">${Array.from({length:p.sets},(_,i)=>`<button class="set ${i<done?"done":""}" onclick="checkSet('${key}',${i},${p.rest})">${i+1}</button>`).join("")}</div></div>`;
+ <div class="chips">
+   ${ex.equipment?`<span class="chip">🧰 ${esc(ex.equipment)}</span>`:""}
+   <span class="chip">🔁 <b>${p.sets} séries × ${p.reps}</b> reps</span>
+   <span class="chip">⏱️ descanso <b>${p.rest}s</b></span>
+ </div>
+ ${ex.tip?`<p class="tip">💡 ${esc(ex.tip)}</p>`:""}
+ <p class="sets-label">Marque as séries feitas</p>
+ <div class="sets">${Array.from({length:p.sets},(_,i)=>`<button class="set ${i<done?"done":""}" onclick="checkSet('${key}',${i},${p.rest})" aria-label="Série ${i+1}">${i<done?"✓":i+1}</button>`).join("")}</div></div>`;
 }
 function checkSet(key,i,rest){
  if(!startedAt)startedAt=Date.now();
  checks[key]=(checks[key]||0)===i+1?i:i+1;
- render();if(checks[key]>i)startTimer(rest);
+ const y=window.scrollY;render();window.scrollTo(0,y);
+ if(checks[key]>i)startTimer(rest);
 }
 function startTimer(sec){
  clearInterval(timerInt);let left=sec;
- const draw=()=>{$("#timerBox").innerHTML=`<div class="timer"><span>Descanso</span><b>${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</b><button onclick="stopTimer()">Pular</button></div>`};
+ const draw=()=>{$("#timerBox").innerHTML=`<div class="timer"><span>⏱️ Descanso</span><b>${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</b><button onclick="stopTimer()">Pular descanso</button></div>`};
  draw();
  timerInt=setInterval(()=>{left--;if(left<=0){stopTimer();navigator.vibrate&&navigator.vibrate(300)}else draw()},1000);
 }
@@ -168,13 +370,14 @@ function stopTimer(){clearInterval(timerInt);$("#timerBox").innerHTML=""}
 async function toggleFav(id){
  ME.favorites=ME.favorites||[];
  ME.favorites=ME.favorites.includes(id)?ME.favorites.filter(x=>x!==id):[...ME.favorites,id];
- render();api("/api/profile","POST",{favorites:ME.favorites}).catch(()=>{});
+ const y=window.scrollY;render();window.scrollTo(0,y);
+ api("/api/profile","POST",{favorites:ME.favorites}).catch(()=>{});
 }
 function finishBar(ctx,title,grupo){
  const entries=Object.entries(checks).filter(([k,v])=>k.startsWith(ctx+":")&&v>0);
  const series=entries.reduce((a,[,v])=>a+v,0);
- return `<button class="btn" ${series?"":"disabled"} onclick="finishWorkout('${ctx}','${esc(title)}','${esc(grupo)}')">
- ✅ Concluir treino (${entries.length} exercícios · ${series} séries)</button>`;
+ return `<div class="finish"><button class="btn" ${series?"":"disabled"} onclick="finishWorkout('${ctx}','${esc(title)}','${esc(grupo)}')">
+ ✅ Concluir treino (${entries.length} exercícios · ${series} séries)</button></div>`;
 }
 async function finishWorkout(ctx,title,grupo){
  const entries=Object.entries(checks).filter(([k,v])=>k.startsWith(ctx+":")&&v>0);
@@ -190,52 +393,71 @@ async function finishWorkout(ctx,title,grupo){
 }
 function renderDay(idx){
  const day=split().days[idx],ctx="dia"+idx;
- $("#app").innerHTML=`<button class="btn sec" onclick="VIEW=null;TAB='hoje';render()">← Voltar</button>
- <h1 style="margin-top:14px">${esc(day.label)} — ${esc(day.title)}</h1>
- <p class="mut">Marque cada série feita. O descanso começa sozinho.</p>
- ${day.groupIds.map(id=>{const g=group(id);return g?`<h2><span class="dot" style="background:${g.color}"></span>${esc(g.name)}</h2><p class="mut">${esc(g.focus)}</p>${g.exercises.map(e=>exHtml(e,ctx)).join("")}`:""}).join("")}
+ $("#app").innerHTML=`<button class="back" onclick="VIEW=null;TAB='hoje';render()">← Voltar</button>
+ <div class="page-head" style="margin-top:16px"><h1>${esc(day.label)} — ${esc(day.title)}</h1>
+ <p class="mut">Marque cada série feita. O descanso começa sozinho. ⏱️</p>${groupChips(day.groupIds)}</div>
+ ${day.groupIds.map(id=>{const g=group(id);return g?`
+   <div class="group-title" style="--gc:${g.color}"><span class="gicon">${GICON[g.id]||"🏋️"}</span>
+   <div><h2>${esc(g.name)}</h2><p class="small">${esc(g.focus)}</p></div></div>
+   ${g.exercises.map(e=>exHtml(e,ctx)).join("")}`:""}).join("")}
  ${finishBar(ctx,day.label+" — "+day.title,day.groupIds.map(id=>group(id)?.name||id).join(", "))}`;
 }
 function renderGroup(id){
  const g=group(id),ctx="grupo-"+id;
- $("#app").innerHTML=`<button class="btn sec" onclick="VIEW=null;render()">← Voltar</button>
- <h1 style="margin-top:14px"><span class="dot" style="background:${g.color}"></span>${esc(g.name)}</h1>
- <p class="mut">${esc(g.focus)}</p>
+ $("#app").innerHTML=`<button class="back" onclick="VIEW=null;render()">← Voltar</button>
+ <div class="group-title" style="--gc:${g.color};margin-top:18px"><span class="gicon">${GICON[g.id]||"🏋️"}</span>
+ <div><h1>${esc(g.name)}</h1><p class="mut">${esc(g.focus)} · ${g.exercises.length} exercícios</p></div></div>
  ${g.exercises.map(e=>exHtml(e,ctx)).join("")}
  ${finishBar(ctx,"Treino de "+g.name,g.name)}`;
 }
 function renderTreinos(){
- $("#app").innerHTML=`<h1>Treinos</h1><p class="mut">Divisão atual: <b>${esc(split().name)}</b> — troque no Perfil.</p>
- <h2>${esc(split().name)} · ${esc(split().daysPerWeek)}</h2><p class="mut">${esc(split().description)}</p>
- ${split().days.map((d,i)=>`<div class="card"><h3>${esc(d.label)} — ${esc(d.title)}</h3>
- <p class="mut">${d.groupIds.map(id=>esc(group(id)?.name||id)).join(" · ")}</p>
- <button class="btn" onclick="VIEW={type:'dia',idx:${i}};render()">Abrir treino ${esc(d.label)}</button></div>`).join("")}
- <h2>Por grupo muscular</h2><div class="grid">
- ${CAT.GROUPS.map(g=>`<div class="gcard" onclick="VIEW={type:'grupo',id:'${g.id}'};render()"><span class="dot" style="background:${g.color}"></span><b>${esc(g.name)}</b><p class="mut">${esc(g.focus)}</p></div>`).join("")}
- </div>
- <h2>Outras divisões</h2>
- ${CAT.SPLITS.map(s=>`<div class="card"><h3>${esc(s.name)} · ${esc(s.daysPerWeek)}</h3><p class="mut">${esc(s.description)}</p>
- ${s.id===ME.profile.split?`<span class="chip">✅ divisão atual</span>`:`<button class="btn sec" onclick="setSplit('${s.id}')">Usar ${esc(s.name)}</button>`}</div>`).join("")}`;
+ const sp=split();
+ $("#app").innerHTML=`
+ <div class="page-head"><h1>Treinos 🏋️</h1>
+ <p class="mut">Sua divisão atual é <b>${esc(sp.name)}</b> (${esc(sp.daysPerWeek)}). Troque quando quiser, aqui embaixo ou no Perfil.</p></div>
+ <div class="section-head"><h2>${esc(sp.name)}</h2><span class="small">${esc(sp.daysPerWeek)}</span></div>
+ <p class="mut" style="margin:-4px 0 6px">${esc(sp.description)}</p>
+ ${sp.days.map((d,i)=>`<div class="card daycard">
+   <div class="badge">${esc(d.label)}</div>
+   <div class="body"><h3>${esc(d.title)}</h3>${groupChips(d.groupIds)}
+   <button class="btn" onclick="VIEW={type:'dia',idx:${i}};render()">▶ Abrir treino ${esc(d.label)}</button></div></div>`).join("")}
+ <div class="section-head"><h2>Por grupo muscular</h2><span class="small">${CAT.GROUPS.length} grupos</span></div>
+ <div class="grid">${CAT.GROUPS.map(g=>groupCard(g)).join("")}</div>
+ <div class="section-head"><h2>Outras divisões</h2></div>
+ ${CAT.SPLITS.map(s=>`<div class="card daycard">
+   <div class="badge ${s.id===ME.profile.split?"":"alt"}">${s.id===ME.profile.split?"✓":"📋"}</div>
+   <div class="body"><h3>${esc(s.name)} <span class="small">· ${esc(s.daysPerWeek)}</span></h3>
+   <p class="mut" style="margin-top:4px">${esc(s.description)}</p>
+   ${s.id===ME.profile.split?`<div class="chips"><span class="chip">✅ <b>divisão atual</b></span></div>`
+     :`<button class="btn sec" onclick="setSplit('${s.id}')">Usar ${esc(s.name)}</button>`}
+   </div></div>`).join("")}`;
 }
 async function setSplit(id){ME.profile.split=id;render();api("/api/profile","POST",{split:id}).catch(()=>{})}
 function renderBusca(){
- $("#app").innerHTML=`<h1>Buscar exercício</h1>
- <input id="q" placeholder="Ex.: supino, agachamento, rosca..." oninput="drawSearch()">
+ $("#app").innerHTML=`
+ <div class="page-head"><h1>Buscar exercício 🔎</h1>
+ <p class="mut">Procure pelo nome, grupo ou equipamento.</p></div>
+ <div class="searchbox"><span>🔎</span><input id="q" placeholder="Ex.: supino, agachamento, rosca..." oninput="drawSearch()"></div>
  <div id="res"></div>
- <h2>⭐ Favoritos</h2><div id="favs"></div>
- <h2>➕ Exercício meu</h2><div class="card">
- <label>Nome</label><input id="cn" placeholder="Nome do exercício">
+ <div class="section-head"><h2>⭐ Favoritos</h2></div><div id="favs"></div>
+ <div class="section-head"><h2>➕ Exercício meu</h2></div>
+ <div class="card" style="margin-top:0">
+ <label style="margin-top:0">Nome</label><input id="cn" placeholder="Nome do exercício">
  <label>Equipamento</label><input id="ce" placeholder="Ex.: Halteres">
  <label>Dica</label><input id="ct" placeholder="Como fazer">
- <button class="btn" onclick="addCustom()">Adicionar</button></div>`;
+ <button class="btn" onclick="addCustom()">Adicionar exercício</button></div>`;
  drawSearch();
  const favs=allExercises().filter(e=>(ME.favorites||[]).includes(e.id));
- $("#favs").innerHTML=favs.length?favs.map(e=>exHtml(e,"fav")).join(""):`<p class="mut">Toque na estrela de um exercício para favoritar.</p>`;
+ $("#favs").innerHTML=favs.length?favs.map(e=>exHtml(e,"fav")).join("")
+  :`<div class="card empty" style="margin-top:0"><span class="big">⭐</span>
+    <p class="mut">Toque na estrela de um exercício para favoritar.</p></div>`;
 }
 function drawSearch(){
  const q=($("#q")?.value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const list=allExercises().filter(e=>!q||(e.name+" "+(e.groupName||"")+" "+(e.equipment||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(q));
- $("#res").innerHTML=list.slice(0,30).map(e=>exHtml(e,"busca")).join("")||`<p class="mut" style="margin-top:12px">Nada encontrado.</p>`;
+ $("#res").innerHTML=(q?`<p class="small" style="margin-top:14px">${list.length} resultado(s)</p>`:"")
+  +(list.slice(0,30).map(e=>exHtml(e,"busca")).join("")
+  ||`<div class="card empty"><span class="big">🤷</span><p class="mut">Nada encontrado. Tente outro nome.</p></div>`);
 }
 async function addCustom(){
  const name=$("#cn").value.trim();if(!name)return alert("Dê um nome ao exercício.");
@@ -244,31 +466,52 @@ async function addCustom(){
  render();
 }
 function renderHistorico(){
- $("#app").innerHTML=`<h1>Histórico</h1>
- <p class="mut">${WORKOUTS.length} treino(s) registrado(s). Também vai para a <a href="${SHEET}" target="_blank" rel="noopener">planilha do Google</a>.</p>
- ${WORKOUTS.length?WORKOUTS.map(w=>`<div class="card"><h3>${esc(w.treino)}</h3>
- <p class="mut">${esc(w.data)} · ${esc(w.grupo)}<br>${w.exercicios} exercícios · ${w.series} séries${w.duracaoMin?` · ${w.duracaoMin} min`:""}</p></div>`).join("")
- :`<div class="card"><p class="mut">Nenhum treino ainda. Bora começar? 💪</p>
- <button class="btn" onclick="TAB='hoje';render()">Ver treino de hoje</button></div>`}`;
+ const weekCount=WORKOUTS.filter(w=>{const[a,b,c]=w.data.split("/");return Date.now()-new Date(c,b-1,a)<7*864e5}).length;
+ const totalSeries=WORKOUTS.reduce((a,w)=>a+(w.series||0),0);
+ $("#app").innerHTML=`
+ <div class="page-head"><h1>Histórico 📈</h1>
+ <p class="mut">Seus treinos também vão para a <a href="${SHEET}" target="_blank" rel="noopener">planilha do Google</a>.</p></div>
+ <div class="stats">
+   <div class="stat"><b>${WORKOUTS.length}</b><span>treino(s) no total</span></div>
+   <div class="stat"><b>${weekCount}</b><span>nos últimos 7 dias</span></div>
+   <div class="stat"><b>${totalSeries}</b><span>séries feitas</span></div>
+ </div>
+ ${WORKOUTS.length?WORKOUTS.map(w=>`<div class="card hist">
+   <div class="badge">💪</div>
+   <div class="body"><h3>${esc(w.treino)}</h3>
+   <p class="mut" style="margin-top:3px">📅 ${esc(w.data)} · ${esc(w.grupo)}</p>
+   <div class="chips"><span class="chip">🏋️ <b>${w.exercicios}</b> exercícios</span>
+   <span class="chip">🔁 <b>${w.series}</b> séries</span>
+   ${w.duracaoMin?`<span class="chip">⏱️ <b>${w.duracaoMin}</b> min</span>`:""}</div>
+   </div></div>`).join("")
+ :`<div class="card empty"><span class="big">🌱</span><h3>Nenhum treino ainda</h3>
+   <p class="mut" style="margin-top:5px">Bora começar? Seu primeiro treino aparece aqui. 💪</p>
+   <button class="btn" onclick="TAB='hoje';render()">Ver treino de hoje</button></div>`}`;
 }
 function renderPerfil(){
- const p=ME.profile;
- $("#app").innerHTML=`<h1>Perfil</h1>
- <div class="card"><h3>${esc(ME.name)}</h3><p class="mut">${esc(ME.email)}<br>Conta desde ${esc(ME.createdAt||"")}</p></div>
- <div class="card"><h3>Meu treino</h3>
- <label>Perfil</label><select id="sex"><option value="masculino" ${p.sex==="masculino"?"selected":""}>Masculino</option><option value="feminino" ${p.sex==="feminino"?"selected":""}>Feminino</option></select>
- <label>Nível</label><select id="level">${["iniciante","intermediario","avancado"].map(l=>`<option ${p.level===l?"selected":""}>${l}</option>`).join("")}</select>
+ const p=ME.profile,initial=(ME.name||"?").trim().charAt(0).toUpperCase();
+ $("#app").innerHTML=`
+ <div class="page-head"><h1>Perfil 👤</h1></div>
+ <div class="card profile-head"><div class="avatar">${esc(initial)}</div>
+   <div style="min-width:0"><h3>${esc(ME.name)}</h3>
+   <p class="mut" style="overflow-wrap:anywhere">${esc(ME.email)}</p>
+   <p class="small">Conta desde ${esc(ME.createdAt||"")}</p></div></div>
+ <div class="card"><h3>🎯 Meu treino</h3>
+ <div class="form2">
+   <div><label>Perfil</label><select id="sex"><option value="masculino" ${p.sex==="masculino"?"selected":""}>Masculino</option><option value="feminino" ${p.sex==="feminino"?"selected":""}>Feminino</option></select></div>
+   <div><label>Nível</label><select id="level">${["iniciante","intermediario","avancado"].map(l=>`<option ${p.level===l?"selected":""}>${l}</option>`).join("")}</select></div>
+ </div>
  <label>Objetivo</label><select id="goal">
   <option value="hipertrofia" ${p.goal==="hipertrofia"?"selected":""}>Ganhar massa</option>
   <option value="forca" ${p.goal==="forca"?"selected":""}>Força</option>
   <option value="emagrecimento" ${p.goal==="emagrecimento"?"selected":""}>Emagrecer</option>
   <option value="resistencia" ${p.goal==="resistencia"?"selected":""}>Resistência</option></select>
- <label>Divisão</label><select id="split">${CAT.SPLITS.map(s=>`<option value="${s.id}" ${p.split===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+ <label>Divisão</label><select id="split">${CAT.SPLITS.map(s=>`<option value="${s.id}" ${p.split===s.id?"selected":""}>${esc(s.name)} · ${esc(s.daysPerWeek)}</option>`).join("")}</select>
  <button class="btn" onclick="saveProfile()">Salvar</button><div id="pmsg"></div></div>
  <div class="card"><h3>📊 Planilha do Google</h3>
- <p class="mut">Suas contas, treinos e histórico são sincronizados com a planilha (sem a senha).</p>
- <a class="btn sec" style="text-align:center;text-decoration:none" href="${SHEET}" target="_blank" rel="noopener">Abrir planilha</a>
- <button class="btn sec" onclick="syncNow()">Sincronizar agora</button><div id="smsg"></div></div>
+ <p class="mut" style="margin-top:5px">Suas contas, treinos e histórico são sincronizados com a planilha (sem a senha).</p>
+ <a class="btn sec" href="${SHEET}" target="_blank" rel="noopener">Abrir planilha</a>
+ <button class="btn sec" onclick="syncNow()">🔄 Sincronizar agora</button><div id="smsg"></div></div>
  <button class="btn sec" onclick="logout()">Sair da conta</button>`;
 }
 async function saveProfile(){
@@ -277,7 +520,7 @@ async function saveProfile(){
  catch(e){$("#pmsg").innerHTML=`<div class="err">${esc(e.message)}</div>`}
 }
 async function syncNow(){
- $("#smsg").innerHTML=`<p class="mut" style="margin-top:10px">Sincronizando...</p>`;
+ $("#smsg").innerHTML=`<p class="mut" style="margin-top:12px">Sincronizando...</p>`;
  try{const j=await api("/api/sync","POST",{});
   $("#smsg").innerHTML=j.ok?`<div class="okmsg">Sincronizado com a planilha ✅</div>`:`<div class="err">Ainda não sincronizou: ${esc(j.reason||"")}. Seus dados estão salvos no app.</div>`;
  }catch(e){$("#smsg").innerHTML=`<div class="err">${esc(e.message)}</div>`}
