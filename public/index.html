@@ -512,7 +512,8 @@ function renderPerfil(){
  <p class="mut" style="margin-top:5px">Suas contas, treinos e histórico são sincronizados com a planilha (sem a senha).</p>
  <a class="btn sec" href="${SHEET}" target="_blank" rel="noopener">Abrir planilha</a>
  <button class="btn sec" onclick="syncNow()">🔄 Sincronizar agora</button><div id="smsg"></div></div>
- <button class="btn sec" onclick="logout()">Sair da conta</button>`;
+ <button class="btn sec" onclick="logout()">Sair da conta</button>
+ <button class="btn sec" style="color:#ff6b6b;margin-top:10px" onclick="deleteAccount()">Apagar minha conta</button>`;
 }
 async function saveProfile(){
  const body={sex:$("#sex").value,level:$("#level").value,goal:$("#goal").value,split:$("#split").value};
@@ -526,6 +527,12 @@ async function syncNow(){
  }catch(e){$("#smsg").innerHTML=`<div class="err">${esc(e.message)}</div>`}
 }
 async function logout(){await api("/api/logout","POST",{}).catch(()=>{});ME=null;WORKOUTS=[];checks={};showAuth("login")}
+async function deleteAccount(){
+ if(!confirm("Apagar sua conta de vez? Seus treinos e histórico serão apagados e não dá pra recuperar."))return;
+ if(!confirm("Tem certeza mesmo? Essa ação não tem volta."))return;
+ try{await api("/api/delete-account","POST",{});ME=null;WORKOUTS=[];checks={};showAuth("cadastro")}
+ catch(e){alert(e.message)}
+}
 boot();
 </script>
 </body>
