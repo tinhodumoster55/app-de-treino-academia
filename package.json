@@ -4,6 +4,13 @@
   "private": true,
   "description": "App de Treino Academia — site hospedado no Render, dados sincronizados com a planilha do Google Sheets.",
   "main": "index.js",
-  "scripts": { "start": "node index.js" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
 }

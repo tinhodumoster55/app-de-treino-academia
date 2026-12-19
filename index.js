@@ -1,9 +1,12 @@
-// App de Treino Academia — site hospedado (Render), sem dependências.
-// Contas/treinos/histórico ficam em data.json (senha só como hash scrypt).
-// Sincronização com a planilha do Google: se GOOGLE_SERVICE_ACCOUNT_JSON
-// estiver nas variáveis, grava direto via API do Sheets (sem senha na
-// planilha). Sem isso, os registros ficam marcados como pendentes e podem
-// ser lidos em /api/export com o SYNC_TOKEN.
+// App de Treino Academia — site hospedado (Render).
+// Armazenamento durável: se DATABASE_URL existir (PostgreSQL, ex.: Neon
+// gratuito), contas/treinos/histórico/sessões ficam nas tabelas contas,
+// treinos, historico e sessoes — sobrevivem a reinício/deploy do Render
+// (senha só como hash scrypt). Sem DATABASE_URL, usa data.json local
+// (desenvolvimento). Sincronização com a planilha do Google: se
+// GOOGLE_SERVICE_ACCOUNT_JSON estiver nas variáveis, grava direto via API
+// do Sheets (sem senha na planilha). Sem isso, os registros ficam marcados
+// como pendentes e podem ser lidos em /api/export com o SYNC_TOKEN.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -11,19 +14,161 @@ const crypto = require("crypto");
 
 const PORT = process.env.PORT || 8080;
 const SHEET_ID = process.env.SHEET_ID || "1cR7P3OfPK4lbdRE1pHepbpxoIDUe040DhzbZztSW45w";
+const DATABASE_URL = process.env.DATABASE_URL || "";
 const DATA_FILE = path.join(__dirname, "data.json");
 const PUBLIC = path.join(__dirname, "public");
 
 let db = { users: [], sessions: [], workouts: [], events: [] };
-try { db = Object.assign(db, JSON.parse(fs.readFileSync(DATA_FILE, "utf8"))); } catch {}
-let saveTimer = null;
+if (!DATABASE_URL) {
+  try { db = Object.assign(db, JSON.parse(fs.readFileSync(DATA_FILE, "utf8"))); } catch {}
+}
+
+// ---------- armazenamento (PostgreSQL ou arquivo local) ----------
+let pool = null;
+let dbReady = !DATABASE_URL; // com Postgres, só libera a API depois de carregar
+let saveTimer = null, retryTimer = null;
+let saveVersion = 0, persistedVersion = 0;
+let persistChain = Promise.resolve();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 function save() {
+  saveVersion++;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const tmp = DATA_FILE + ".tmp";
-    fs.writeFileSync(tmp, JSON.stringify(db));
-    fs.renameSync(tmp, DATA_FILE);
-  }, 150);
+  saveTimer = setTimeout(queuePersist, 150);
+}
+function queuePersist() {
+  persistChain = persistChain.then(persistOnce).catch((e) => console.error("salvar:", e.message));
+  return persistChain;
+}
+// Grava agora e espera terminar (usado nas rotas que mudam dados, pra conta
+// recém-criada já estar no banco antes da resposta).
+async function flushSave() {
+  clearTimeout(saveTimer);
+  await queuePersist();
+}
+async function persistOnce() {
+  if (persistedVersion >= saveVersion) return;
+  if (DATABASE_URL && !dbReady) return; // nunca sobrescreve o banco sem ter carregado
+  const v = saveVersion;
+  const snap = JSON.parse(JSON.stringify(db));
+  try {
+    if (DATABASE_URL) await persistPostgres(snap);
+    else {
+      const tmp = DATA_FILE + ".tmp";
+      fs.writeFileSync(tmp, JSON.stringify(snap));
+      fs.renameSync(tmp, DATA_FILE);
+    }
+    persistedVersion = v;
+    if (saveVersion > v) queuePersist();
+  } catch (e) {
+    console.error("salvar:", e.message);
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(queuePersist, 10000);
+  }
+}
+
+// Neon (e outros Postgres na nuvem) exigem SSL. A connection string costuma
+// trazer sslmode=require; tiramos o parâmetro e passamos o ssl explícito pro
+// driver não tratar "require" como verificação estrita de certificado.
+function pgConfig(url) {
+  let ssl = false, connectionString = url;
+  try {
+    const u = new URL(url);
+    const mode = (u.searchParams.get("sslmode") || "").toLowerCase();
+    u.searchParams.delete("sslmode");
+    connectionString = u.toString();
+    if (mode && mode !== "disable") ssl = { rejectUnauthorized: false };
+    else if (!mode && /(^|\.)(neon\.tech|render\.com|supabase\.co|amazonaws\.com)$/.test(u.hostname)) ssl = { rejectUnauthorized: false };
+  } catch {
+    if (/sslmode=(require|verify-ca|verify-full)/i.test(url)) ssl = { rejectUnauthorized: false };
+    connectionString = url.replace(/([?&])sslmode=[^&]*/i, "$1").replace(/[?&]$/, "");
+  }
+  return { connectionString, ssl, max: 3, connectionTimeoutMillis: 10000, query_timeout: 15000 };
+}
+
+async function initPostgres() {
+  let Pool;
+  try { ({ Pool } = require("pg")); }
+  catch { console.error("DATABASE_URL definida mas o driver 'pg' não está instalado (rode npm install)."); return; }
+  pool = new Pool(pgConfig(DATABASE_URL));
+  pool.on("error", (e) => console.error("postgres pool:", e.message));
+  for (;;) {
+    try {
+      await pool.query(`CREATE TABLE IF NOT EXISTS contas (
+        id text PRIMARY KEY, email text UNIQUE NOT NULL, dados jsonb NOT NULL, seq bigint NOT NULL)`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS sessoes (
+        hash text PRIMARY KEY, user_id text NOT NULL, exp bigint NOT NULL, dados jsonb NOT NULL, seq bigint NOT NULL)`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS treinos (
+        seq bigint PRIMARY KEY, email text, dados jsonb NOT NULL)`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS historico (
+        seq bigint PRIMARY KEY, email text, dados jsonb NOT NULL)`);
+      const [contas, sessoes, treinos, historico] = await Promise.all([
+        pool.query("SELECT dados FROM contas ORDER BY seq"),
+        pool.query("SELECT dados FROM sessoes ORDER BY seq"),
+        pool.query("SELECT dados FROM treinos ORDER BY seq"),
+        pool.query("SELECT dados FROM historico ORDER BY seq"),
+      ]);
+      db = {
+        users: contas.rows.map((r) => r.dados),
+        sessions: sessoes.rows.filter((r) => r.dados.exp > Date.now()).map((r) => r.dados),
+        workouts: treinos.rows.map((r) => r.dados),
+        events: historico.rows.map((r) => r.dados),
+      };
+      dbReady = true;
+      console.log(`PostgreSQL conectado: ${db.users.length} contas, ${db.workouts.length} treinos.`);
+      if (saveVersion > persistedVersion) queuePersist();
+      return;
+    } catch (e) {
+      console.error("postgres init:", e.message || e.code || e, "— tentando de novo em 5s");
+      await sleep(5000);
+    }
+  }
+}
+
+async function insertRows(client, table, cols, rows) {
+  const CHUNK = 400;
+  for (let i = 0; i < rows.length; i += CHUNK) {
+    const part = rows.slice(i, i + CHUNK);
+    const values = [], params = [];
+    part.forEach((row, r) => {
+      values.push("(" + row.map((_, c) => "$" + (r * cols.length + c + 1)).join(",") + ")");
+      params.push(...row);
+    });
+    await client.query(`INSERT INTO ${table} (${cols.join(",")}) VALUES ${values.join(",")}`, params);
+  }
+}
+
+// Grava o estado inteiro numa transação (escala pequena: poucas contas).
+async function persistPostgres(snap) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("DELETE FROM sessoes");
+    await client.query("DELETE FROM contas");
+    await client.query("DELETE FROM treinos");
+    await client.query("DELETE FROM historico");
+    await insertRows(client, "contas", ["id", "email", "dados", "seq"],
+      snap.users.map((u, i) => [u.id, u.email, JSON.stringify(u), i + 1]));
+    await insertRows(client, "sessoes", ["hash", "user_id", "exp", "dados", "seq"],
+      snap.sessions.map((s, i) => [s.hash, s.userId, s.exp, JSON.stringify(s), i + 1]));
+    await insertRows(client, "treinos", ["seq", "email", "dados"],
+      snap.workouts.map((w, i) => [i + 1, w.email || null, JSON.stringify(w)]));
+    await insertRows(client, "historico", ["seq", "email", "dados"],
+      snap.events.map((e, i) => [i + 1, e.email_conta || null, JSON.stringify(e)]));
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally { client.release(); }
+}
+
+if (DATABASE_URL) initPostgres();
+// No deploy/reinício o Render manda SIGTERM: grava o que estiver pendente.
+for (const sig of ["SIGTERM", "SIGINT"]) {
+  process.on(sig, async () => {
+    try { await Promise.race([flushSave(), sleep(8000)]); if (pool) await pool.end().catch(() => {}); } catch {}
+    process.exit(0);
+  });
 }
 
 const nowBR = () => new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -138,7 +283,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
   try {
-    if (p === "/health") return send(res, 200, { ok: true, users: db.users.length, workouts: db.workouts.length, sheetSync: !!serviceAccount() });
+    if (p === "/health") return send(res, dbReady ? 200 : 503, { ok: dbReady, users: db.users.length, workouts: db.workouts.length, sheetSync: !!serviceAccount(), db: DATABASE_URL ? "postgres" : "arquivo", dbReady });
+    if (DATABASE_URL && !dbReady && p.startsWith("/api/")) return send(res, 503, { error: "Banco de dados carregando. Tente de novo em alguns segundos." });
 
     if (p === "/api/export") {
       const token = process.env.SYNC_TOKEN;
@@ -163,7 +309,7 @@ const server = http.createServer(async (req, res) => {
       };
       db.users.push(user);
       addEvent(email, "conta_criada", name + " criou conta no site");
-      startSession(res, user); save(); syncSheet();
+      startSession(res, user); await flushSave(); syncSheet();
       return send(res, 201, { user: publicUser(user) });
     }
 
@@ -173,7 +319,7 @@ const server = http.createServer(async (req, res) => {
       const user = db.users.find((u) => u.email === email);
       if (!user || hashPw(pw, user.salt) !== user.pwHash) return send(res, 401, { error: "E-mail ou senha incorretos." });
       addEvent(email, "login", user.name + " entrou no site");
-      startSession(res, user); save(); syncSheet();
+      startSession(res, user); await flushSave(); syncSheet();
       return send(res, 200, { user: publicUser(user) });
     }
 
@@ -196,7 +342,7 @@ const server = http.createServer(async (req, res) => {
         if (Array.isArray(b.custom)) user.custom = b.custom.slice(0, 100);
         user.synced = false;
         addEvent(user.email, "perfil_atualizado", "Perfil/preferências atualizados");
-        save(); syncSheet();
+        await flushSave(); syncSheet();
         return send(res, 200, { user: publicUser(user) });
       }
       if (p === "/api/workout" && req.method === "POST") {
@@ -210,8 +356,18 @@ const server = http.createServer(async (req, res) => {
         if (!w.treino) return send(res, 400, { error: "Treino sem nome." });
         db.workouts.push(w);
         addEvent(user.email, "treino_concluido", `${w.treino} — ${w.exercicios} exercícios, ${w.series} séries`);
-        save(); syncSheet();
+        await flushSave(); syncSheet();
         return send(res, 201, { ok: true, workout: w });
+      }
+      if (p === "/api/delete-account" && req.method === "POST") {
+        db.users = db.users.filter((u) => u.id !== user.id);
+        db.sessions = db.sessions.filter((s) => s.userId !== user.id);
+        db.workouts = db.workouts.filter((w) => w.email !== user.email);
+        db.events = db.events.filter((e) => e.email_conta !== user.email);
+        res.setHeader("set-cookie", "treino_session=; Path=/; HttpOnly; Max-Age=0");
+        save();
+        await flushSave();
+        return send(res, 200, { ok: true });
       }
       if (p === "/api/sync" && req.method === "POST") return send(res, 200, await syncSheet());
       return send(res, 404, { error: "não encontrado" });
