@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: app-de-treino-academia
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SHEET_ID
+        value: 1cR7P3OfPK4lbdRE1pHepbpxoIDUe040DhzbZztSW45w
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false # opcional: JSON da conta de servico do Google (colar SO no painel do Render)
+      - key: SYNC_TOKEN
+        sync: false # token secreto p/ ler /api/export e sincronizar a planilha
