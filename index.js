@@ -373,6 +373,13 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, { error: "não encontrado" });
     }
 
+    if (p === "/baixar-app" || p === "/TREINO-ACADEMIA.apk") {
+      try {
+        const apk = JSON.parse(fs.readFileSync(path.join(PUBLIC, "apk.json"), "utf8"))["TREINO-ACADEMIA.apk"];
+        res.setHeader("content-disposition", 'attachment; filename="TREINO-ACADEMIA.apk"');
+        return send(res, 200, Buffer.from(apk, "base64"), "application/vnd.android.package-archive");
+      } catch { return send(res, 404, { error: "APK não encontrado" }); }
+    }
     // ícones do PWA (PNG em base64 em icons.json p/ subir como texto)
     if (/^\/(icon-(192|512|maskable-512)|apple-touch-icon|favicon-32)\.png$/.test(p)) {
       try {

@@ -553,10 +553,10 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 function installHtml(){
  if(isStandalone())return "";
  const iosSteps=`<p class="mut" style="margin-top:6px">No iPhone: abra este site no <b>Safari</b>, toque em <b>Compartilhar</b> ⬆️ e depois em <b>“Adicionar à Tela de Início”</b>. Pronto: o ícone do haltere roxo vira o app na sua tela.</p>`;
- const androidSteps=`<p class="mut" style="margin-top:6px">No Android/Chrome: toque no botão abaixo ou no menu ⋮ do navegador e escolha <b>“Instalar app”</b> / <b>“Adicionar à tela inicial”</b>.</p>`;
+ const androidSteps=`<p class="mut" style="margin-top:6px">No Android: toque em <b>Baixar app Android</b>, abra o arquivo <b>TREINO-ACADEMIA.apk</b> e permita instalar (normal fora da Play Store).</p>`;
  return `<div class="card install-card"><h3>📲 Baixar / instalar o app</h3>
  <p class="mut" style="margin-top:5px">Instale direto por este site, sem loja: abre em tela cheia, com ícone próprio, e sua conta continua a mesma.</p>
- <button class="btn install-btn ${deferredInstall?"":"hidden"}" onclick="installApp()">⬇️ Instalar app</button>
+ <a class="btn" href="/baixar-app" download="TREINO-ACADEMIA.apk" style="display:inline-block;text-decoration:none;text-align:center">⬇️ Baixar app Android</a> <button class="btn install-btn ${deferredInstall?"":"hidden"}" onclick="installApp()">⬇️ Instalar app</button>
  ${isIOS()?iosSteps:androidSteps+iosSteps}</div>`;
 }
 async function installApp(){
