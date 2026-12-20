@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino Academia">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <title>App de Treino Academia</title>
 <script src="/imagens.js"></script>
 <style>
@@ -275,7 +282,7 @@ function showAuth(mode,msg=""){
  <button class="btn" id="go">${mode==="cadastro"?"Criar minha conta":"Entrar"}</button>
  <button class="btn sec" id="swap">${mode==="cadastro"?"Já tenho conta — entrar":"Não tenho conta — cadastrar"}</button>
  ${mode==="login"?`<p class="small center" style="margin-top:14px">🔒 Guarde sua senha: não há recuperação por e-mail.</p>`:""}
- </div></div>`;
+ </div>${installHtml()}</div>`;
  $("#swap").onclick=()=>showAuth(mode==="cadastro"?"login":"cadastro");
  $("#go").onclick=async()=>{
   $("#go").disabled=true;
@@ -512,6 +519,7 @@ function renderPerfil(){
  <p class="mut" style="margin-top:5px">Suas contas, treinos e histórico são sincronizados com a planilha (sem a senha).</p>
  <a class="btn sec" href="${SHEET}" target="_blank" rel="noopener">Abrir planilha</a>
  <button class="btn sec" onclick="syncNow()">🔄 Sincronizar agora</button><div id="smsg"></div></div>
+ ${installHtml()}
  <button class="btn sec" onclick="logout()">Sair da conta</button>
  <button class="btn sec" style="color:#ff6b6b;margin-top:10px" onclick="deleteAccount()">Apagar minha conta</button>`;
 }
@@ -534,6 +542,27 @@ async function deleteAccount(){
  catch(e){alert(e.message)}
 }
 boot();
+
+/* ---------- PWA: instalar o app ---------- */
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.querySelectorAll(".install-btn").forEach(b=>b.classList.remove("hidden"))});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;document.querySelectorAll(".install-card").forEach(c=>c.remove())});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}
+function installHtml(){
+ if(isStandalone())return "";
+ const iosSteps=`<p class="mut" style="margin-top:6px">No iPhone: abra este site no <b>Safari</b>, toque em <b>Compartilhar</b> ⬆️ e depois em <b>“Adicionar à Tela de Início”</b>. Pronto: o ícone do haltere roxo vira o app na sua tela.</p>`;
+ const androidSteps=`<p class="mut" style="margin-top:6px">No Android/Chrome: toque no botão abaixo ou no menu ⋮ do navegador e escolha <b>“Instalar app”</b> / <b>“Adicionar à tela inicial”</b>.</p>`;
+ return `<div class="card install-card"><h3>📲 Baixar / instalar o app</h3>
+ <p class="mut" style="margin-top:5px">Instale direto por este site, sem loja: abre em tela cheia, com ícone próprio, e sua conta continua a mesma.</p>
+ <button class="btn install-btn ${deferredInstall?"":"hidden"}" onclick="installApp()">⬇️ Instalar app</button>
+ ${isIOS()?iosSteps:androidSteps+iosSteps}</div>`;
+}
+async function installApp(){
+ if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;return}
+ alert(isIOS()?"No Safari, toque em Compartilhar ⬆️ e depois em “Adicionar à Tela de Início”.":"No menu ⋮ do navegador, escolha “Instalar app” ou “Adicionar à tela inicial”.");
+}
 </script>
 </body>
 </html>

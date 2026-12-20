@@ -251,7 +251,7 @@ async function syncSheet() {
 }
 
 // ---------- HTTP ----------
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon" };
 function send(res, code, body, type = "application/json") {
   res.writeHead(code, { "content-type": type, "cache-control": "no-store" });
   res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -371,6 +371,15 @@ const server = http.createServer(async (req, res) => {
       }
       if (p === "/api/sync" && req.method === "POST") return send(res, 200, await syncSheet());
       return send(res, 404, { error: "não encontrado" });
+    }
+
+    // ícones do PWA (PNG em base64 em icons.json p/ subir como texto)
+    if (/^\/(icon-(192|512|maskable-512)|apple-touch-icon|favicon-32)\.png$/.test(p)) {
+      try {
+        const icons = JSON.parse(fs.readFileSync(path.join(PUBLIC, "icons.json"), "utf8"));
+        const b64 = icons[p.slice(1)];
+        if (b64) return send(res, 200, Buffer.from(b64, "base64"), "image/png");
+      } catch {}
     }
 
     // estáticos / SPA
