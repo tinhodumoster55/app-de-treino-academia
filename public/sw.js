@@ -1,7 +1,7 @@
 // App de Treino Academia — service worker (PWA instalável).
 // Estratégia: rede primeiro para páginas/API (login e dados sempre atuais);
 // cache só de reserva para abrir o app mesmo sem internet.
-const CACHE = "treino-academia-v1";
+const CACHE = "treino-academia-v2-safe-area";
 const ASSETS = ["/", "/index.html", "/catalog.json", "/imagens.js",
   "/manifest.webmanifest", "/icon-192.png", "/icon-512.png",
   "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon-32.png"];
