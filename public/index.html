@@ -206,6 +206,26 @@ input::placeholder{color:var(--mut2)}
 .timer button{background:#fff;color:var(--acc2);border:0;border-radius:999px;padding:10px 26px;
   font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
 
+
+/* ---------- botão flutuante baixar app (igual socialprimebr.site) ---------- */
+#treino-instalar{position:fixed;left:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;max-width:min(340px,calc(100vw - 24px));font-family:inherit}
+#treino-instalar .ti-pill{display:flex;align-items:center;gap:10px;background:#17102b;color:#fff;border:1px solid #8a2be2;border-radius:16px;padding:8px 34px 8px 8px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;text-align:left;width:100%}
+#treino-instalar .ti-pill img{width:44px;height:44px;border-radius:11px;display:block;object-fit:cover}
+#treino-instalar .ti-pill b{display:block;font-size:14px;line-height:1.2;white-space:nowrap}
+#treino-instalar .ti-pill small{display:block;font-size:12px;color:#cdbcf5;line-height:1.25;white-space:nowrap}
+#treino-instalar .ti-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#treino-instalar .ti-card{display:none;background:#17102b;color:#fff;border:1px solid #8a2be2;border-radius:18px;padding:16px;box-shadow:0 14px 36px rgba(0,0,0,.5);position:relative}
+#treino-instalar.aberto .ti-card{display:block}
+#treino-instalar.aberto .ti-pill{display:none}
+#treino-instalar .ti-top{display:flex;gap:12px;align-items:center;padding-right:28px}
+#treino-instalar .ti-top img{width:64px;height:64px;border-radius:15px;object-fit:cover}
+#treino-instalar .ti-card h3{margin:0;font-size:17px}
+#treino-instalar .ti-card p{margin:10px 0 0;font-size:14px;line-height:1.45;color:#e9e2ff}
+#treino-instalar .ti-acoes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#treino-instalar .ti-acoes a,#treino-instalar .ti-acoes button{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:14px;text-decoration:none}
+#treino-instalar .ti-baixar{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff}
+#treino-instalar .ti-fechar{background:#2a1d4d;color:#fff}
+
 @media (max-width:380px){
   body{padding-left:13px;padding-right:13px}
   h1{font-size:24px}
@@ -550,19 +570,37 @@ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.querySelectorAll(".install-btn").forEach(b=>b.classList.remove("hidden"))});
 window.addEventListener("appinstalled",()=>{deferredInstall=null;document.querySelectorAll(".install-card").forEach(c=>c.remove())});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}
-function installHtml(){
- if(isStandalone())return "";
- const iosSteps=`<p class="mut" style="margin-top:6px">No iPhone: abra este site no <b>Safari</b>, toque em <b>Compartilhar</b> ⬆️ e depois em <b>“Adicionar à Tela de Início”</b>. Pronto: o ícone do haltere roxo vira o app na sua tela.</p>`;
- const androidSteps=`<p class="mut" style="margin-top:6px">No Android: toque em <b>Baixar app Android</b>, abra o arquivo <b>TREINO-ACADEMIA.apk</b> e permita instalar (normal fora da Play Store).</p>`;
- return `<div class="card install-card"><h3>📲 Baixar / instalar o app</h3>
- <p class="mut" style="margin-top:5px">Instale direto por este site, sem loja: abre em tela cheia, com ícone próprio, e sua conta continua a mesma.</p>
- <a class="btn" href="/baixar-app" download="TREINO-ACADEMIA.apk" style="display:inline-block;text-decoration:none;text-align:center">⬇️ Baixar app Android</a> <button class="btn install-btn ${deferredInstall?"":"hidden"}" onclick="installApp()">⬇️ Instalar app</button>
- ${isIOS()?iosSteps:androidSteps+iosSteps}</div>`;
-}
+function installHtml(){return ""}
 async function installApp(){
  if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;return}
  alert(isIOS()?"No Safari, toque em Compartilhar ⬆️ e depois em “Adicionar à Tela de Início”.":"No menu ⋮ do navegador, escolha “Instalar app” ou “Adicionar à tela inicial”.");
 }
+
+/* botão flutuante igualzinho ao socialprimebr.site, com X pra fechar por 7 dias */
+(function(){
+ try{
+  if(isStandalone())return;
+  var KEY="treino_instalar_fechado_ate";
+  try{if(Number(localStorage.getItem(KEY)||0)>Date.now())return}catch(e){}
+  var wrap=document.createElement("div");wrap.id="treino-instalar";
+  wrap.innerHTML=
+   '<button type="button" class="ti-pill" aria-label="Baixar / instalar o app Treino Academia">'+
+   '<img src="/icon-192.png" alt="Ícone do aplicativo Treino Academia">'+
+   '<span><b>📲 Baixar / instalar o app</b><small>Treino Academia na tela do celular</small></span></button>'+
+   '<button type="button" class="ti-x" aria-label="Fechar aviso de baixar o app">✕</button>'+
+   '<div class="ti-card" role="dialog" aria-label="Instalar aplicativo Treino Academia">'+
+   '<div class="ti-top"><img src="/icon-512.png" alt="Foto/logo do aplicativo Treino Academia"><h3>Treino Academia</h3></div>'+
+   '<p><b>Android:</b> toque no botão abaixo, abra o arquivo <b>TREINO-ACADEMIA.apk</b> e permita instalar (normal fora da Play Store).</p>'+
+   '<p><b>iPhone (Safari):</b> toque em <b>Compartilhar ⬆️</b> e depois em <b>“Adicionar à Tela de Início”</b> → <b>Adicionar</b>. O ícone do haltere roxo aparece na tela do celular.</p>'+
+   '<div class="ti-acoes"><a class="ti-baixar" href="/baixar-app" download="TREINO-ACADEMIA.apk">⬇️ Baixar app Android</a>'+
+   '<button type="button" class="ti-fechar">Agora não</button></div></div>';
+  document.body.appendChild(wrap);
+  function fechar(){try{localStorage.setItem(KEY,String(Date.now()+7*24*60*60*1000))}catch(e){}wrap.remove()}
+  wrap.querySelector(".ti-pill").addEventListener("click",function(){wrap.classList.add("aberto")});
+  wrap.querySelector(".ti-x").addEventListener("click",function(e){e.stopPropagation();fechar()});
+  wrap.querySelector(".ti-fechar").addEventListener("click",fechar);
+ }catch(e){}
+})();
 </script>
 </body>
 </html>
